@@ -1,7 +1,7 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
 import { expect, test } from "tstyche";
-import { asyncNoop, Awaitable, ItemOfIterable, noop } from "../../src/lang.ts";
+import { asyncNoop, type Awaitable, type ItemOfIterable, noop } from "../../src/lang.ts";
 
 test("Awaitable", () => {
 	expect<Awaitable<number>>().type.toBe<number | PromiseLike<number>>();

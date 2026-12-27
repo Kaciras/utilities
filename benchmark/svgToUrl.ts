@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { defineSuite, Profiler } from "esbench";
+import { defineSuite, type Profiler } from "esbench";
 import { svgToUrl } from "../src/codec.js";
 
 const svgBuf = readFileSync("test/fixtures/website.svg");

@@ -1,20 +1,17 @@
+import type { Profiler } from "node:inspector";
+import type { Request, Route } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { Profiler } from "node:inspector";
+import { stripTypeScriptTypes } from "node:module";
 import * as importParser from "es-module-lexer";
-import swc from "@swc/core";
-import { expect, Request, Route, test as base } from "@playwright/test";
-import v8toIstanbul from "v8-to-istanbul";
+import libCoverage from "istanbul-lib-coverage";
 import libReport from "istanbul-lib-report";
 import reports from "istanbul-reports";
-import libCoverage from "istanbul-lib-coverage";
+import v8toIstanbul from "v8-to-istanbul";
 
 export { expect };
 
-const swcrc = JSON.parse(readFileSync(".swcrc", "utf8")) as swc.Options;
-swcrc.swcrc = false;
-swcrc.sourceMaps = true;
-
-await importParser.init;
+await importParser.init();
 
 const baseURL = "http://localhost/";
 
@@ -24,14 +21,12 @@ const BlankHTML = {
 	body: "<html><head></head><body></body></html>",
 };
 
-// Satisfies unexported type `Sources` in v8-to-istanbul.
-interface TransformedOutput {
+interface TransformOutput {
 	source: string;
-	sourceMap: any;
-	originalSource: string;
+	output: string;
 }
 
-const transformed = new Map<string, TransformedOutput>();
+const transformed = new Map<string, TransformOutput>();
 
 function loadIndexAndModule(route: Route, request: Request) {
 	const url = request.url();
@@ -50,14 +45,14 @@ function loadIndexAndModule(route: Route, request: Request) {
 	}
 
 	return route.fulfill({
-		body: output.source,
+		body: output.output,
 		contentType: "text/javascript",
 	});
 }
 
-function compile(path: string): TransformedOutput {
-	const originalSource = readFileSync(path, "utf8");
-	let code = originalSource;
+function compile(path: string): TransformOutput {
+	const source = readFileSync(path, "utf8");
+	let code = source;
 
 	/*
 	 * Remove 3rd party imports (include Node builtin module), as
@@ -66,24 +61,18 @@ function compile(path: string): TransformedOutput {
 	 * It safety because this project promises no dependencies.
 	 *
 	 * Import statements are replaced with comments of the same length
-	 * to avoid modify the source map.
+	 * to avoid modify character offsets.
 	 */
 	const [imports] = importParser.parse(code, path);
-	for (const { n, ss, se } of imports) {
-		if (n!.charCodeAt(0) !== 46 /* . */) {
-			const c = `/${"*".repeat(se - ss - 2)}/`;
-			code = code.slice(0, ss) + c + code.slice(se);
+	for (const { specifier, importStart, importEnd } of imports) {
+		if (specifier!.charCodeAt(0) !== 46 /* . */) {
+			const c = `/${"*".repeat(importEnd - importStart - 2)}/`;
+			code = code.slice(0, importStart) + c + code.slice(importEnd);
 		}
 	}
 
-	swcrc.filename = swcrc.sourceFileName = path;
-	const output = swc.transformSync(code, swcrc);
-
-	return {
-		source: output.code,
-		originalSource,
-		sourceMap: { sourcemap: JSON.parse(output.map!) },
-	};
+	// Node Strip-TS inlines the sourcemap to the output.
+	return { source, output: stripTypeScriptTypes(code), };
 }
 
 let coverages: Profiler.ScriptCoverage[];
@@ -93,8 +82,8 @@ async function reportCoverage() {
 	const coverageMap = libCoverage.createCoverageMap();
 
 	for (const coverage of coverages) {
-		const sources = transformed.get(coverage.url)!;
-		const converter = v8toIstanbul(".", undefined, sources);
+		const e = transformed.get(coverage.url)!;
+		const converter = v8toIstanbul(".", 0, e);
 		await converter.load();
 		converter.applyCoverage(coverage.functions);
 		coverageMap.merge(converter.toIstanbul());

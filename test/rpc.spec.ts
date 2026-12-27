@@ -4,12 +4,12 @@ import { EventEmitter } from "node:events";
 import { describe, expect, it, jest } from "@jest/globals";
 import { Stubs } from "./global.ts";
 import {
-	Communicate,
+	type Communicate,
 	createClient,
 	createServer,
 	probeClient,
 	probeServer,
-	Respond,
+	type Respond,
 	serve,
 	transfer,
 } from "../src/rpc.ts";

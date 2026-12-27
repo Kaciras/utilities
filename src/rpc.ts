@@ -13,8 +13,8 @@
  *
  * IMO it's overdesign, so we only support function call.
  */
-import { PostMessage, pubSub2ReqRes } from "./event.ts";
-import { Awaitable, noop } from "./lang.ts";
+import { type PostMessage, pubSub2ReqRes } from "./event.ts";
+import { type Awaitable, noop } from "./lang.ts";
 
 /* ============================================================================= *\
  *                              Message Processing
@@ -121,10 +121,10 @@ export async function serve(target: any, message: RequestMessage) {
 			target = target[p[k]];
 		}
 		const v = await target[p[0]](...a);
-		return <ServeResultTuple>[
+		return [
 			{ r: s, v },
 			transferCache.get(v) ?? [],
-		];
+		] as ServeResultTuple;
 	} catch (e) {
 		return [{ r: s, e }, []] as ServeResultTuple;
 	}

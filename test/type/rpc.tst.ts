@@ -1,6 +1,13 @@
 import { expect, test } from "tstyche";
 import { noop } from "../../src/lang.ts";
-import { createClient, probeClient, Remote, ResponseMessage, SendFn, VoidRemote } from "../../src/rpc.ts";
+import {
+	createClient,
+	probeClient,
+	type Remote,
+	type ResponseMessage,
+	type SendFn,
+	type VoidRemote
+} from "../../src/rpc.ts";
 
 const sender = noop as () => ResponseMessage;
 

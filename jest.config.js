@@ -1,7 +1,5 @@
 export default {
-	transform: {
-		"^.+\\.ts$": ["@swc/jest"],
-	},
+	transform: {/* Keep transform enable */},
 	extensionsToTreatAsEsm: [".ts"],
 	clearMocks: true,
 	collectCoverageFrom: [

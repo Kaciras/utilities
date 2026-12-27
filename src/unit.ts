@@ -144,7 +144,7 @@ export class UnitConvertor<T extends readonly string[] = readonly string[]> {
 	 * @param values The values used to calculate unit.
 	 * @param unit The unit of numbers in the values array, default is the minimum unit.
 	 */
-	homogeneous(values: Iterable<number | undefined>, unit?: T[number]) {
+	homogeneous(values: Iterable<number | undefined>, unit?: T[number]): HomogeneousUC {
 		const { fractions, units, sep } = this;
 		let min = Infinity;
 
@@ -164,7 +164,7 @@ export class UnitConvertor<T extends readonly string[] = readonly string[]> {
 		const scale = x / fractions[i];
 		const u = units[i];
 
-		return <HomogeneousUC>{
+		return {
 			scale,
 			unit: u,
 			sep,

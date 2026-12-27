@@ -32,11 +32,7 @@ export function saveFile(blob: Blob, name?: string) {
  * @param multiple Allows the user to select more than one file.
  * @param directory Should select directory instead of file?
  */
-export function selectFile(
-	accept: string,
-	multiple = false,
-	directory = false,
-) {
+export function selectFile(accept: string, multiple = false, directory = false) {
 	const input = document.createElement("input");
 	if (directory) {
 		input.webkitdirectory = true;

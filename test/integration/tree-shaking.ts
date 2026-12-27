@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { join } from "node:path";
-import * as importParser from "es-module-lexer";
+import * as importParser from "es-module-lexer/minimal";
 import { expect, it } from "@jest/globals";
-import { Plugin, rollup } from "rollup";
+import { type Plugin, rollup } from "rollup";
 import { noop } from "../../src/lang.ts";
 
-await importParser.init;
+await importParser.init();
 
 function importOnlyEntry(file: string): Plugin {
 	return {
